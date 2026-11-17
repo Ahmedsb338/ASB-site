@@ -1,0 +1,6 @@
+# Login design (approved; implemented in migrations 0008-0010 and Edge Function `auth-login`)
+- Supabase Auth is the only credential authority. Employees and store managers receive an Auth user with an internal, non-routable address (`<uuid>@login.asb.invalid`) kept only in `app_private` tables (RLS on, no grants). Area managers and Master sign in with email.
+- Login ID: employees use their **Staff ID**; store managers use their **Store ID or their personal Staff ID** (both resolve to the same account). Store IDs and Staff IDs share one namespace; collisions are rejected by triggers.
+- `auth-login` (public, rate limited per IP and per login id): resolves the ID server-side, signs in, returns tokens. Every failure (unknown ID, wrong password, suspended, revoked) returns the identical `401 invalid_credentials`; a decoy sign-in equalizes timing.
+- Invitations go to the person's real Gmail; the Staff ID entered in the create-user form is linked to the account when the invitation is accepted. Replacement: old manager's identities are revoked, profile deactivated, Auth user banned; new manager accepts and takes the Store ID; history is kept.
+- Still to build: password recovery for internal-identity accounts (reset code emailed to the real Gmail, applied through an Edge Function), session revocation UI, passkeys.

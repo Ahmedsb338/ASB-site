@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "ASB Workforce",
+    "slug": "asb-new",
+    "version": "0.1.0",
+    "scheme": "asbworkforce",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./src/assets/asb-logo.png",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "ASB Workforce uses your location only to verify you are at your store when you check in or out."
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.asb.workforce",
+      "associatedDomains": [
+        "webcredentials:asbworkforce.online",
+        "applinks:asbworkforce.online"
+      ]
+    },
+    "android": {
+      "package": "com.asb.workforce",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "asbworkforce.online",
+              "pathPrefix": "/accept-invite"
+            },
+            {
+              "scheme": "https",
+              "host": "asbworkforce.online",
+              "pathPrefix": "/reset-password"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "experiments": {
+      "typedRoutes": false
+    },
+    "owner": "asb100100s-team",
+    "extra": {
+      "eas": {
+        "projectId": "a10a5ac5-c60f-4157-a383-b18eaee99c70"
+      }
+    }
+  }
+}

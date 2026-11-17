@@ -1,0 +1,6 @@
+project_id = "asb-workforce"
+[api]
+schemas = ["public"]       # app / app_private are intentionally NOT exposed
+[auth]
+enable_signup = false      # no public registration; invitations only
+minimum_password_length = 12

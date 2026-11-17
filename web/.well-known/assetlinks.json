@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.asb.workforce",
+      "sha256_cert_fingerprints": [
+        "AE:D4:40:E4:F7:FA:78:BE:58:4D:B3:6A:CA:13:C8:08:DA:66:D3:92:19:7B:48:B2:40:55:B4:15:65:EF:63:51"
+      ]
+    }
+  }
+]

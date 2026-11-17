@@ -1,0 +1,74 @@
+import type { Role } from '../utils/roles';
+
+/**
+ * Single source of truth for navigation and route access. PRESENTATION ONLY: it decides what the app shows.
+ * The security boundary is the database (RLS + RPC authorization) and Edge Functions; this table must agree with them
+ * (schedule rules: master = none, area_manager = read-only, store_manager = manage own store, employee = own).
+ */
+export type IconName =
+  | 'home' | 'dashboard' | 'people' | 'pin' | 'store' | 'clock' | 'calendar' | 'upload' | 'sliders' | 'report'
+  | 'user' | 'settings' | 'mail' | 'userplus';
+
+export type NavKey =
+  | 'home' | 'employees' | 'areas' | 'stores' | 'attendance' | 'schedule' | 'scheduleUpload' | 'policy'
+  | 'reports' | 'invitations' | 'invite' | 'profile' | 'settings' | 'areaNew' | 'storeNew';
+
+export type NavItem = { key: NavKey; route: string; icon: IconName; label: string }; // label = localization key
+
+const ALL: Role[] = ['master', 'area_manager', 'store_manager', 'employee'];
+const MANAGERS: Role[] = ['master', 'area_manager', 'store_manager'];
+
+export const ITEMS: Record<NavKey, NavItem & { roles: Role[] }> = {
+  home:           { key: 'home',           route: '/main',                     icon: 'dashboard', label: 'navDashboard',    roles: ALL },
+  employees:      { key: 'employees',      route: '/main/employees',           icon: 'people',    label: 'navEmployees',    roles: MANAGERS },
+  areas:          { key: 'areas',          route: '/main/areas',               icon: 'pin',       label: 'areasTitle',      roles: ['master'] },
+  stores:         { key: 'stores',         route: '/main/stores',              icon: 'store',     label: 'navBranches',     roles: ['master', 'area_manager'] },
+  attendance:     { key: 'attendance',     route: '/main/attendance',          icon: 'clock',     label: 'navAttendance',   roles: ALL },
+  // Schedule: HR/master has NO schedule route (owner-approved final matrix).
+  schedule:       { key: 'schedule',       route: '/main/schedule',            icon: 'calendar',  label: 'navSchedule',     roles: ['area_manager', 'store_manager', 'employee'] },
+  scheduleUpload: { key: 'scheduleUpload', route: '/main/schedule-upload',     icon: 'upload',    label: 'scheduleUploadTitle', roles: ['store_manager'] },
+  policy:         { key: 'policy',         route: '/main/attendance-settings', icon: 'sliders',   label: 'attSettingsTitle', roles: ['master'] },
+  areaNew:        { key: 'areaNew',        route: '/main/area-new',            icon: 'pin',       label: 'addArea',         roles: ['master'] },
+  storeNew:       { key: 'storeNew',       route: '/main/store-new',           icon: 'store',     label: 'addBranch',       roles: ['master', 'area_manager'] },
+  reports:        { key: 'reports',        route: '/main/reports',             icon: 'report',    label: 'navReports',      roles: MANAGERS },
+  invitations:    { key: 'invitations',    route: '/main/invitations',         icon: 'mail',      label: 'invitationsTitle', roles: MANAGERS },
+  invite:         { key: 'invite',         route: '/main/invite',              icon: 'userplus',  label: 'addUser',         roles: MANAGERS },
+  profile:        { key: 'profile',        route: '/main/profile',             icon: 'user',      label: 'navProfile',      roles: ALL },
+  settings:       { key: 'settings',       route: '/main/settings',            icon: 'settings',  label: 'navSettings',     roles: ALL },
+};
+
+const pick = (role: Role, keys: NavKey[]): NavItem[] =>
+  keys.filter((k) => ITEMS[k].roles.includes(role)).map((k) => { const { roles: _r, ...item } = ITEMS[k]; return item; });
+
+const DRAWER: Record<Role, NavKey[]> = {
+  master:        ['home', 'areas', 'stores', 'employees', 'invite', 'invitations', 'attendance', 'policy', 'reports', 'profile', 'settings'],
+  area_manager:  ['home', 'stores', 'employees', 'invite', 'invitations', 'schedule', 'attendance', 'reports', 'profile', 'settings'],
+  store_manager: ['home', 'employees', 'invite', 'invitations', 'schedule', 'scheduleUpload', 'attendance', 'reports', 'profile', 'settings'],
+  employee:      ['home', 'schedule', 'attendance', 'profile', 'settings'],
+};
+const TABS: Record<Role, NavKey[]> = {
+  master:        ['home', 'stores', 'employees', 'attendance', 'reports'],
+  area_manager:  ['home', 'stores', 'schedule', 'employees', 'attendance'],
+  store_manager: ['home', 'schedule', 'attendance', 'employees', 'reports'],
+  employee:      ['home', 'schedule', 'attendance', 'profile'],
+};
+
+export const drawerItemsFor = (role: Role): NavItem[] => pick(role, DRAWER[role]);
+export const tabItemsFor = (role: Role): NavItem[] => pick(role, TABS[role]);
+
+const norm = (p: string) => { const q = p.split('?')[0].split('#')[0]; return q.length > 1 ? q.replace(/\/+$/, '') : q; };
+
+/** Default-deny: only routes listed in ITEMS are reachable, and only by the listed roles. */
+export function canAccessRoute(role: Role | null, pathname: string): boolean {
+  if (!role) return false;
+  const p = norm(pathname);
+  const item = Object.values(ITEMS).find((i) => i.route === p);
+  return !!item && item.roles.includes(role);
+}
+
+/** Which nav item is "active" for a pathname (used to highlight drawer and tabs). */
+export function activeKey(pathname: string): NavKey | null {
+  const p = norm(pathname);
+  const k = Object.values(ITEMS).find((i) => i.route === p)?.key ?? null;
+  return k === 'areaNew' ? 'areas' : k === 'storeNew' ? 'stores' : k; // form pages highlight their parent list
+}
