@@ -129,3 +129,19 @@ test('summary counts all issues, not only the first N returned to the client', (
   const r = validateGrid(rows, ctx2(['1001'], [['AM', true]]));
   assert.equal(r.errorCount, 30); const sm = r.summary.find((x) => x.code === 'UNKNOWN_CODE')!; assert.equal(sm.count, 30); assert.equal(sm.cells.length, 5);
 });
+
+// ---- OFF (monthly non-working day) ----
+test('OFF is accepted in any case as a non-working entry, separate from annual and sick leave', () => {
+  const g: Cell[][] = [[null, '1001'], [serial(2026, 9, 1), 'off'], [serial(2026, 9, 2), 'Off'], [serial(2026, 9, 3), 'OFF'], [serial(2026, 9, 4), 'annual leave'], [serial(2026, 9, 5), 'AM']];
+  const r = validateGrid(g, ctx2(['1001'], [['AM', true]]));
+  assert.equal(r.ok, true, JSON.stringify(r.issues.filter((i) => i.level === 'error')));
+  assert.deepEqual(r.rows.map((x) => x.code), ['OFF', 'OFF', 'OFF', 'ANNUAL_LEAVE', 'AM']);
+});
+test('OFF needs no shift configuration and never becomes a shift code', () => {
+  const r = validateGrid([[null, '1001'], [serial(2026, 9, 1), 'off']], ctx2(['1001'], []));
+  assert.equal(r.ok, true); assert.deepEqual(r.rows, [{ staff_id: '1001', work_date: '2026-09-01', code: 'OFF' }]);
+});
+test('look-alikes of OFF are rejected, not guessed', () => {
+  const r = validateGrid([[null, '1001'], [serial(2026, 9, 1), 'of'], [serial(2026, 9, 2), 'day off']], ctx2(['1001'], [['AM', true]]));
+  assert.equal(r.ok, false); assert.equal(r.issues.filter((i) => i.code === 'UNKNOWN_CODE').length, 2);
+});

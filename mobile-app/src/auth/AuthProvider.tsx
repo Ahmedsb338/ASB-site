@@ -1,6 +1,8 @@
 import type { Session } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { callFunction } from '../lib/api';
+import { getPasskeyAssertion } from '../lib/passkeys';
+import { unregisterStoredDeviceToken } from '../lib/deviceToken';
 import { supabase } from '../lib/supabase';
 import type { Role } from '../utils/roles';
 import { classifyProfile, classifyRoles, type AuthStatus, type Profile } from './identity';
@@ -8,6 +10,7 @@ import { classifyProfile, classifyRoles, type AuthStatus, type Profile } from '.
 export type { AuthStatus, Profile } from './identity';
 
 export type SignInError = 'invalid' | 'too_many' | 'network' | 'generic';
+export type PasskeySignInResult = SignInError | 'cancelled' | null;
 
 /**
  * Authentication state machine.
@@ -29,6 +32,8 @@ type Ctx = {
   retryIdentity: () => void;
   signInWithId: (loginId: string, password: string) => Promise<SignInError | null>;
   signInWithEmail: (email: string, password: string) => Promise<SignInError | null>;
+  /** Optional passkey sign-in: the server verifies the passkey and returns a session; null = signed in, 'cancelled' = the user dismissed the system prompt. */
+  signInWithPasskey: () => Promise<PasskeySignInResult>;
   signOut: () => Promise<void>;
 };
 const AuthCtx = createContext<Ctx | null>(null);
@@ -96,15 +101,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return error.status === 429 ? 'too_many' : error.status === 400 ? 'invalid' : error.message?.toLowerCase().includes('fetch') ? 'network' : 'generic';
   }, []);
 
-  const signOut = useCallback(async () => { await supabase.auth.signOut(); }, []);
+  const signInWithPasskey = useCallback(async (): Promise<PasskeySignInResult> => {
+    const fail = (r: { status: number; error: string }): SignInError => (r.status === 401 ? 'invalid' : r.status === 429 ? 'too_many' : r.error === 'network_error' ? 'network' : 'generic');
+    const o = await callFunction<{ challenge_id: string; options: Record<string, unknown> }>('passkey-login', { action: 'options' });
+    if (!o.ok) return fail(o);
+    let assertion: Record<string, unknown>;
+    try { assertion = await getPasskeyAssertion(o.data.options); } catch { return 'cancelled'; }
+    const v = await callFunction<{ access_token: string; refresh_token: string }>('passkey-login', { action: 'verify', challenge_id: o.data.challenge_id, assertion });
+    if (!v.ok) return fail(v);
+    const { error } = await supabase.auth.setSession({ access_token: v.data.access_token, refresh_token: v.data.refresh_token });
+    return error ? 'generic' : null;
+  }, []);
+
+  const signOut = useCallback(async () => { await unregisterStoredDeviceToken(); await supabase.auth.signOut(); }, []); // the token is unbound from this user while the session still exists
 
   const value = useMemo<Ctx>(() => ({
     status: identity.status,
     loading: identity.status === 'initializing' || identity.status === 'resolving',
     session, profile: identity.profile, role: identity.role,
     inactive: identity.status === 'inactive' || identity.status === 'no_profile',
-    retryIdentity, signInWithId, signInWithEmail, signOut,
-  }), [identity, session, retryIdentity, signInWithId, signInWithEmail, signOut]);
+    retryIdentity, signInWithId, signInWithEmail, signInWithPasskey, signOut,
+  }), [identity, session, retryIdentity, signInWithId, signInWithEmail, signInWithPasskey, signOut]);
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
 

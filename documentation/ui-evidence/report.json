@@ -1,0 +1,352 @@
+[
+ {
+  "file": "login_phone_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "login_tablet_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "login_desktop_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "login_phone_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "login_desktop_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "login_phone_en_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "login_phone_ar_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "forgot_phone_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "forgot_tablet_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "forgot_desktop_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "forgot_phone_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "forgot_desktop_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "forgot_phone_en_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "forgot_phone_ar_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "settings_phone_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "settings_tablet_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "settings_desktop_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "settings_phone_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "settings_desktop_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "settings_phone_en_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "settings_phone_ar_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "security_phone_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "security_tablet_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "security_desktop_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "security_phone_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "security_desktop_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "security_phone_en_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "security_phone_ar_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "notifications_phone_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "notifications_tablet_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "notifications_desktop_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "notifications_phone_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "notifications_desktop_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "notifications_phone_en_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "notifications_phone_ar_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "shifts_phone_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "shifts_tablet_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "shifts_desktop_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "shifts_phone_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "shifts_desktop_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "shifts_phone_en_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "shifts_phone_ar_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "stores_phone_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "stores_tablet_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "stores_desktop_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "stores_phone_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "stores_desktop_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "stores_phone_en_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "stores_phone_ar_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "areas_phone_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "areas_tablet_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "areas_desktop_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "areas_phone_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "areas_desktop_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "areas_phone_en_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "areas_phone_ar_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "reports_phone_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "reports_tablet_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "reports_desktop_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "reports_phone_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "reports_desktop_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "reports_phone_en_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "reports_phone_ar_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "dashboard_phone_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "dashboard_tablet_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "dashboard_desktop_en_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "dashboard_phone_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "dashboard_desktop_ar_light.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "dashboard_phone_en_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ },
+ {
+  "file": "dashboard_phone_ar_dark.png",
+  "h_overflow_px": 0,
+  "errors": []
+ }
+]

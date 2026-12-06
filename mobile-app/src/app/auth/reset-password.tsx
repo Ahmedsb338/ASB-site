@@ -37,15 +37,15 @@ export default function ResetPassword() {
       <Card>
         <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700' }}>{t.resetTitle}</Text>
         {done ? (
-          <><Text style={{ color: colors.success }}>{t.resetDone}</Text><AppButton title={t.backToLogin} onPress={() => router.replace('/auth/login')} /></>
+          <><Text style={{ color: colors.success }}>{t.resetDone}</Text><AppButton compact title={t.backToLogin} onPress={() => router.replace('/auth/login')} /></>
         ) : (
           <>
-            <TextField label={t.resetCode} value={token} onChangeText={setToken} />
-            <TextField label={t.newPassword} value={pw} onChangeText={setPw} secure textContentType="newPassword" />
-            <TextField label={t.confirmPassword} value={pw2} onChangeText={setPw2} secure textContentType="newPassword" />
+            <TextField refined label={t.resetCode} value={token} onChangeText={setToken} />
+            <TextField refined label={t.newPassword} value={pw} onChangeText={setPw} secure textContentType="newPassword" />
+            <TextField refined label={t.confirmPassword} value={pw2} onChangeText={setPw2} secure textContentType="newPassword" />
             {err ? <Text accessibilityLiveRegion="polite" style={{ color: colors.danger }}>{err}</Text> : null}
-            <AppButton title={t.setPassword} onPress={submit} loading={busy} />
-            <AppButton variant="ghost" title={t.backToLogin} onPress={() => router.replace('/auth/login')} />
+            <AppButton compact title={t.setPassword} onPress={submit} loading={busy} />
+            <AppButton compact variant="ghost" title={t.backToLogin} onPress={() => router.replace('/auth/login')} />
           </>
         )}
       </Card>

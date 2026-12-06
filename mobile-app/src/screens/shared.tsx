@@ -74,7 +74,6 @@ export function InviteActions() {
       {role === 'master' || role === 'area_manager' ? <AppButton title={t.storesTitle} onPress={() => router.push('/main/stores')} /> : null}
       {role === 'master' ? <AppButton title={t.attSettingsTitle} onPress={() => router.push('/main/attendance-settings')} /> : null}
       <AppButton title={t.scheduleUploadTitle} onPress={() => router.push('/main/schedule-upload')} />
-      <AppButton title={t.addUser} onPress={() => router.push('/main/invite')} />
       <AppButton variant="ghost" title={t.invitationsTitle} onPress={() => router.push('/main/invitations')} />
     </Card>
   );

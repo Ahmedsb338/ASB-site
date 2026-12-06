@@ -4,7 +4,8 @@
  * BEFORE validation. This mirrors database/supabase/functions/schedule-import/grid.ts (normCode) and the SQL function
  * app_private.normalize_schedule_code, so the client, the Edge Function and the database agree.
  */
-export const LEAVE_CODES = ['ANNUAL_LEAVE', 'SICK_LEAVE'] as const;
+/** Non-working entries (no shift): approved leave and OFF (monthly day off, separate from both leave types). */
+export const LEAVE_CODES = ['ANNUAL_LEAVE', 'SICK_LEAVE', 'OFF'] as const;
 /** Codes that may exist as shift definitions (database CHECK constraint). Whether each is configured/active is decided by the server. */
 export const SHIFT_CODES = ['AM', 'PM', 'BETWEEN', 'SUPPORT_AM', 'SUPPORT_PM', 'SUPPORT_BETWEEN', 'FULL'] as const;
 

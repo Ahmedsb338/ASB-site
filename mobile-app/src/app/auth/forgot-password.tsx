@@ -33,13 +33,13 @@ export default function ForgotPassword() {
         {sent ? <Text style={{ color: colors.success }}>{t.forgotSent}</Text> : (
           <>
             <Muted>{t.forgotHelp}</Muted>
-            <TextField label={t.identifierLabel} value={identifier} onChangeText={setIdentifier} onSubmitEditing={submit} />
+            <TextField refined label={t.identifierLabel} value={identifier} onChangeText={setIdentifier} onSubmitEditing={submit} />
             {err ? <Text accessibilityLiveRegion="polite" style={{ color: colors.danger }}>{err}</Text> : null}
-            <AppButton title={t.sendCode} onPress={submit} loading={busy} />
+            <AppButton compact title={t.sendCode} onPress={submit} loading={busy} />
           </>
         )}
-        <AppButton variant="ghost" title={t.haveCode} onPress={() => router.push('/auth/reset-password')} />
-        <AppButton variant="ghost" title={t.backToLogin} onPress={() => router.replace('/auth/login')} />
+        <AppButton compact variant="ghost" title={t.haveCode} onPress={() => router.push('/auth/reset-password')} />
+        <AppButton compact variant="ghost" title={t.backToLogin} onPress={() => router.replace('/auth/login')} />
       </Card>
     </Screen>
   );

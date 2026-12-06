@@ -71,3 +71,19 @@ describe('stored/displayed codes never depend on the UI language', () => {
     }
   });
 });
+
+describe('OFF (monthly day off)', () => {
+  it('is a canonical non-working code in every case and needs no configured shift', () => {
+    for (const v of ['off', 'Off', 'OFF', ' oFF ']) expect(checkScheduleCode(v, [])).toEqual({ ok: true, code: 'OFF' });
+    expect(LEAVE_CODES.includes('OFF')).toBe(true);
+  });
+  it('is distinct from annual and sick leave and is never translated', () => {
+    expect(normalizeScheduleCode('off')).not.toBe(normalizeScheduleCode('annual leave'));
+    expect(displayScheduleCode('OFF')).toBe('OFF');
+    expect(checkScheduleCode('day off', []).ok).toBe(false);
+  });
+  it('has localized messages while the code itself stays OFF', () => {
+    expect((en as Record<string, string>).att_DAY_OFF).not.toBe((ar as Record<string, string>).att_DAY_OFF);
+    expect(en.leaveOff.includes('OFF') && ar.leaveOff.includes('OFF')).toBe(true);
+  });
+});

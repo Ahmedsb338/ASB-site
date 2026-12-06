@@ -1,22 +1,23 @@
 import { usePathname, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Alert, Animated, BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Alert, Animated, BackHandler, Image, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../auth/AuthProvider';
 import { useI18n } from '../localization';
 import { activeKey, drawerItemsFor, tabItemsFor, type NavItem } from '../navigation/config';
 import { useTheme } from '../theme/ThemeProvider';
+import { breakpointFor, contentMaxWidth } from '../utils/layout';
 import type { Role } from '../utils/roles';
 import { Icon, type AnyIcon } from './Icon';
 
 const MIN = 48; // minimum touch target
 
-function IconButton({ icon, label, onPress, color, flip }: { icon: AnyIcon; label: string; onPress: () => void; color: string; flip?: boolean }) {
+function IconButton({ icon, label, onPress, color, flip, active }: { icon: AnyIcon; label: string; onPress: () => void; color: string; flip?: boolean; active?: boolean }) {
   const { colors } = useTheme();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4}
       android_ripple={{ color: colors.border, radius: 24, borderless: true }}
-      style={({ pressed }) => [styles.iconBtn, { opacity: pressed ? 0.6 : 1 }]}>
+      style={({ pressed }) => [styles.iconBtn, active && { backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 22 }, { opacity: pressed ? 0.6 : 1 }]}>
       <Icon name={icon} color={color} flip={flip} />
     </Pressable>
   );
@@ -31,6 +32,12 @@ export function AppShell({ role, children }: { role: Role; children: React.React
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [open, setOpen] = useState(false);
+  const [kbOpen, setKbOpen] = useState(false);
+  useEffect(() => { // while typing, give the space to the form: the bottom tabs are hidden until the keyboard closes
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKbOpen(true));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKbOpen(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
   const progress = useRef(new Animated.Value(0)).current;
   const reduce = useRef(false);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then((v) => { reduce.current = v; }).catch(() => undefined); }, []);
@@ -61,22 +68,23 @@ export function AppShell({ role, children }: { role: Role; children: React.React
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      {/* Header: menu + brand at the start; language, theme, profile, sign-out at the end */}
-      <View style={[styles.header, { paddingTop: insets.top + 6, backgroundColor: colors.card, borderBottomColor: colors.border }]} accessibilityRole="header">
-        <IconButton icon="menu" label={t.menuOpen} color={colors.text} onPress={openDrawer} />
+      {/* Header (ASB brand blue, same in both themes): menu + brand at the start; language, theme, profile, sign-out at the end */}
+      <View style={[styles.header, { paddingTop: insets.top + 6, backgroundColor: colors.header }]} accessibilityRole="header">
+        <IconButton icon="menu" label={t.menuOpen} color={colors.onHeader} onPress={openDrawer} />
         <Image source={require('../assets/asb-logo.webp')} style={styles.logo} accessibilityLabel="ASB Workforce" />
-        <Text numberOfLines={1} style={[styles.brand, { color: colors.text }]}>ASB Workforce</Text>
+        {width >= 420 ? <Text numberOfLines={1} style={[styles.brand, { color: colors.onHeader }]}>ASB Workforce</Text> : null}
         <View style={{ flex: 1 }} />
-        <IconButton icon="globe" label={`${t.switchLanguage} (${lang === 'ar' ? 'English' : 'العربية'})`} color={colors.text} onPress={() => { void setLang(lang === 'ar' ? 'en' : 'ar'); }} />
-        <IconButton icon="contrast" label={t.switchTheme} color={colors.text} onPress={() => { void setPref(isDark ? 'light' : 'dark'); }} />
-        <IconButton icon="user" label={t.navProfile} color={current === 'profile' ? colors.primary : colors.text} onPress={() => router.replace('/main/profile' as never)} />
-        <IconButton icon="logout" label={t.signOut} color={colors.danger} flip={isRTL} onPress={confirmSignOut} />
+        <IconButton icon="globe" label={`${t.switchLanguage} (${lang === 'ar' ? 'English' : 'العربية'})`} color={colors.onHeader} onPress={() => { void setLang(lang === 'ar' ? 'en' : 'ar'); }} />
+        <IconButton icon="contrast" label={t.switchTheme} color={colors.onHeader} onPress={() => { void setPref(isDark ? 'light' : 'dark'); }} />
+        <IconButton icon="user" label={t.navProfile} color={colors.onHeader} active={current === 'profile'} onPress={() => router.replace('/main/profile' as never)} />
+        <IconButton icon="logout" label={t.signOut} color={colors.onHeader} flip={isRTL} onPress={confirmSignOut} />
       </View>
 
       <View style={{ flex: 1 }}>{children}</View>
 
       {/* Bottom navigation (role-specific, at most 5 tabs) */}
-      <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 6), backgroundColor: colors.card, borderTopColor: colors.border }]} accessibilityRole="tablist">
+      {kbOpen ? null : <View style={[styles.tabs, { paddingBottom: Math.max(insets.bottom, 6), backgroundColor: colors.card, borderTopColor: colors.border }]} accessibilityRole="tablist">
+        <View style={{ flexDirection: 'row', flex: 1, alignSelf: 'center', maxWidth: contentMaxWidth(breakpointFor(width)) }}>
         {tabs.map((i) => {
           const active = current === i.key;
           return (
@@ -87,7 +95,8 @@ export function AppShell({ role, children }: { role: Role; children: React.React
             </Pressable>
           );
         })}
-      </View>
+        </View>
+      </View>}
 
       {/* Role-specific drawer */}
       {open ? (
@@ -127,11 +136,11 @@ export function AppShell({ role, children }: { role: Role; children: React.React
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingBottom: 6, borderBottomWidth: StyleSheet.hairlineWidth, gap: 2 },
-  iconBtn: { width: MIN - 6, height: MIN - 6, minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
-  logo: { width: 30, height: 30, borderRadius: 8, marginStart: 2 },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingBottom: 8, gap: 2 },
+  iconBtn: { width: 40, height: 44, minWidth: 40, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 32, height: 32, borderRadius: 9, marginStart: 2, backgroundColor: '#FFFFFF' },
   brand: { fontSize: 16, fontWeight: '800', marginStart: 8, flexShrink: 1 },
-  tabs: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
+  tabs: { flexDirection: 'row', justifyContent: 'center', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
   tab: { flex: 1, minHeight: MIN, alignItems: 'center', justifyContent: 'center', gap: 2 },
   pill: { paddingHorizontal: 16, paddingVertical: 3, borderRadius: 14 },
   panel: { position: 'absolute', top: 0, bottom: 0, elevation: 16, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12 },

@@ -1,9 +1,10 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
+import { AsbLoader } from '../components/AsbLoader';
 import { I18nProvider, useI18n } from '../localization';
 import { ThemeProvider, useTheme } from '../theme/ThemeProvider';
 
@@ -25,7 +26,7 @@ function Gate() {
     else if (session && inAuth && seg1 !== 'accept-invite' && seg1 !== 'reset-password') router.replace('/main');
   }, [session, initializing, inAuth, publicLink, seg1, router]);
 
-  const spinner = <ActivityIndicator color={colors.primary} size="large" accessibilityLabel="Loading" />;
+  const spinner = <AsbLoader />;
   if (initializing) {
     return <View style={[styles.center, { backgroundColor: colors.bg }]}>{spinner}</View>;
   }

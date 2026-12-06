@@ -12,6 +12,8 @@ export const isValidStaffId = isValidLoginId;
 export const isValidFullName = (v: string) => v.trim().length >= 2 && v.trim().length <= 200;
 
 export const isValidAreaCode = (v: string) => /^[A-Za-z0-9_-]{2,32}$/.test(v.trim());
+/** Optional email: empty is valid. */
+export const isValidOptionalEmail = (v: string) => v.trim() === '' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim());
 export const isValidStoreCode = (v: string) => /^[A-Za-z0-9_-]{3,32}$/.test(v.trim());
 /** Parses a decimal coordinate typed by a person (accepts Arabic-Indic digits and a comma decimal mark). Returns null when invalid or out of range. */
 export function parseCoordinate(v: string, min: number, max: number): number | null {

@@ -1,8 +1,9 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
-import { AppButton, Card, ChipGroup, Muted, Screen, TextField } from '../../components/ui';
+import { AsbLoader } from '../../components/AsbLoader';
+import { AppButton, Card, ChipGroup, Muted, Screen, TextField, PageHeader } from '../../components/ui';
 import { supabase } from '../../lib/supabase';
 import { useI18n } from '../../localization';
 import MyScheduleCard from '../../screens/employee/MyScheduleCard';
@@ -28,7 +29,7 @@ export default function Schedule() {
 
 function EmployeeSchedule() {
   const { t } = useI18n(); const { colors } = useTheme();
-  return <Screen><Text accessibilityRole="header" style={{ color: colors.text, fontSize: 22, fontWeight: '800' }}>{t.schedMyTitle}</Text><MyScheduleCard /></Screen>;
+  return <Screen><PageHeader title={t.schedMyTitle} /><MyScheduleCard /></Screen>;
 }
 
 function ManagerSchedule() {
@@ -102,8 +103,8 @@ function ManagerSchedule() {
 
   return (
     <Screen>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 22, fontWeight: '800' }}>{t.schedMonthly}</Text>
-      {stores === null ? <ActivityIndicator color={colors.primary} /> : stores.length === 0 ? <Muted>{t.schedNoBranches}</Muted> : stores.length > 1 ? (
+      <PageHeader title={t.schedMonthly} />
+      {stores === null ? <AsbLoader size="inline" /> : stores.length === 0 ? <Muted>{t.schedNoBranches}</Muted> : stores.length > 1 ? (
         <Card><Muted>{t.schedPickBranch}</Muted><ChipGroup options={stores} value={storeId} onChange={(id) => { setStoreId(id); setData(null); }} /></Card>
       ) : null}
       {data && !canManage ? <Text style={{ color: colors.muted, fontWeight: '600' }}>{t.schedReadOnly}</Text> : null}
@@ -115,7 +116,7 @@ function ManagerSchedule() {
       {canManage ? <AppButton title={t.schedUploadExcel} variant="ghost" onPress={() => router.push('/main/schedule-upload' as never)} /> : null}
       {banner ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: banner.ok ? colors.success : colors.danger, fontWeight: '700' }}>{banner.text}</Text> : null}
       {failed ? <Text style={{ color: colors.danger }}>{t.errGeneric}</Text> : null}
-      {loading && !data ? <ActivityIndicator color={colors.primary} /> : null}
+      {loading && !data ? <AsbLoader size="inline" /> : null}
 
       {data ? (data.employees.length === 0 ? <Muted>{t.schedNoEmployees}</Muted> : (
         <Card>
@@ -166,7 +167,7 @@ function ManagerSchedule() {
         <Card>
           <Text style={{ color: colors.text, fontWeight: '700' }}>{t.schedLegend}</Text>
           {data.shifts.map((s) => <Text key={s.code} style={{ color: s.active ? colors.text : colors.muted }}>{s.code}  {s.start.slice(0, 5)}–{s.end.slice(0, 5)}</Text>)}
-          {LEAVE_CODES.map((c) => <Text key={c} style={{ color: colors.text }}>{c}  <Text style={{ color: colors.muted }}>({c === 'ANNUAL_LEAVE' ? t.leaveAnnual : t.leaveSick})</Text></Text>)}
+          {LEAVE_CODES.map((c) => <Text key={c} style={{ color: colors.text }}>{c}  <Text style={{ color: colors.muted }}>({c === 'ANNUAL_LEAVE' ? t.leaveAnnual : c === 'SICK_LEAVE' ? t.leaveSick : t.leaveOff})</Text></Text>)}
           <Text style={{ color: colors.muted, fontSize: 12 }}>{t.schedStateSaved} · {t.schedStatePending} · {t.schedStateRejected} · {t.schedStateModified}</Text>
         </Card>
       ) : null}
@@ -185,7 +186,8 @@ function EditModal({ edit, shifts, onClose, onSave }: { edit: Edit; shifts: Shif
   async function go() { setBusy(true); setErr(null); const e = await onSave(code); setBusy(false); if (e) setErr(e); else onClose(); }
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
-      <View style={{ flex: 1, backgroundColor: '#0008', justifyContent: 'center', padding: 20 }}>
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#0008' }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 20 }} keyboardShouldPersistTaps="handled">
         <View style={{ backgroundColor: colors.card, borderRadius: 16, padding: 16, gap: 10 }} accessibilityViewIsModal>
           <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 18, fontWeight: '800' }}>{t.schedEditCell}</Text>
           <Text style={{ color: colors.text }}>{t.schedEmployee}: {edit.emp.name} ({edit.emp.staff_id})</Text>
@@ -198,7 +200,8 @@ function EditModal({ edit, shifts, onClose, onSave }: { edit: Edit; shifts: Shif
           <AppButton title={t.schedSave} onPress={go} loading={busy} />
           <AppButton title={t.cancel} variant="ghost" onPress={onClose} />
         </View>
-      </View>
+      </ScrollView>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

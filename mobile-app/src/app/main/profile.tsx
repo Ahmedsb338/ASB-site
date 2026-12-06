@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { useAuth } from '../../auth/AuthProvider';
-import { AppButton, Card, Muted, Screen, TextField } from '../../components/ui';
+import { AppButton, Card, Muted, Screen, TextField, PageHeader } from '../../components/ui';
 import { supabase } from '../../lib/supabase';
 import { useI18n } from '../../localization';
 import { useTheme } from '../../theme/ThemeProvider';
@@ -33,7 +33,7 @@ export default function Profile() {
   }
   return (
     <Screen>
-      <Text accessibilityRole="header" style={{ color: colors.text, fontSize: 22, fontWeight: '800' }}>{t.profTitle}</Text>
+      <PageHeader title={t.profTitle} />
       <Card>
         <Muted>{t.profName}</Muted><Text style={{ color: colors.text, fontSize: 16, fontWeight: '700' }}>{p?.full_name ?? '…'}</Text>
         <Muted>{t.profEmail}</Muted><Text style={{ color: colors.text }}>{p?.email ?? '…'}</Text>

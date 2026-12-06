@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import * as Location from 'expo-location';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
-import { AppButton, Card, Muted } from '../../components/ui';
+import { AppButton, Card, Pill, StateBanner } from '../../components/ui';
 import { precheck, registerPasskey, requestChallenge, submitAttendance } from '../../lib/attendanceApi';
 import { createPasskey, getPasskeyAssertion, passkeysSupported } from '../../lib/passkeys';
 import { supabase } from '../../lib/supabase';
@@ -77,7 +77,7 @@ export default function AttendanceCard() {
   return (
     <Card>
       <Text style={{ color: colors.text, fontSize: 18, fontWeight: '700' }}>{t.attendanceTitle}</Text>
-      {hasPasskey === false ? <Muted>{t.passkeyNone}</Muted> : hasPasskey ? <Muted>{t.passkeyReady}</Muted> : null}
+      {hasPasskey === false ? <StateBanner kind="info" text={t.passkeyNone} /> : hasPasskey ? <Pill text={t.passkeyReady} tone={colors.success} /> : null}
       {pending ? (
         <View style={{ gap: 8 }}>
           <Text style={{ color: colors.danger }}>{pending.late} {t.attLateMin}</Text>
@@ -94,7 +94,7 @@ export default function AttendanceCard() {
         </View>
       )}
       {hasPasskey === false ? <AppButton variant="ghost" title={t.passkeySetup} loading={busy} onPress={setupPasskey} /> : null}
-      {msg ? <Text accessibilityLiveRegion="polite" style={{ color: msg.ok ? colors.success : colors.danger }}>{msg.text}</Text> : null}
+      {msg ? <StateBanner kind={msg.ok ? 'success' : 'error'} text={msg.text} /> : null}
     </Card>
   );
 }

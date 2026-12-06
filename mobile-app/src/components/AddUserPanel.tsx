@@ -1,15 +1,24 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { useAuth } from '../../auth/AuthProvider';
-import { AppButton, Card, Muted, Screen, TextField } from '../../components/ui';
-import { invokeFunction } from '../../lib/api';
-import { supabase } from '../../lib/supabase';
-import { useI18n } from '../../localization';
-import { useTheme } from '../../theme/ThemeProvider';
-import { isValidEmail, isValidFullName, isValidPhone, isValidStaffId } from '../../utils/validation';
+import { useAuth } from '../auth/AuthProvider';
+import { invokeFunction } from '../lib/api';
+import { supabase } from '../lib/supabase';
+import { useI18n } from '../localization';
+import { useTheme } from '../theme/ThemeProvider';
+import {
+  allowedKinds,
+  buildInvitePayload,
+  inviteDeliveryKey,
+  inviteFailureKey,
+  validateAddUser,
+  type AddUserErrorKey,
+  type AddUserFields,
+  type AddUserKind,
+  type EmailDelivery,
+} from '../utils/addUser';
+import { AppButton, Card, Muted, TextField } from './ui';
 
-type Kind = 'area_manager' | 'store_manager' | 'employee';
 type Opt = { id: string; label: string };
 
 function Chips({ options, value, onChange }: { options: Opt[]; value: string | null; onChange: (id: string) => void }) {
@@ -18,7 +27,7 @@ function Chips({ options, value, onChange }: { options: Opt[]; value: string | n
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       {options.map((o) => (
         <Pressable key={o.id} accessibilityRole="button" accessibilityState={{ selected: value === o.id }} onPress={() => onChange(o.id)}
-          style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.primary, backgroundColor: value === o.id ? colors.primary : 'transparent' }}>
+          style={{ minHeight: 48, justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.primary, backgroundColor: value === o.id ? colors.primary : 'transparent' }}>
           <Text style={{ color: value === o.id ? colors.onPrimary : colors.primary, fontWeight: '600' }}>{o.label}</Text>
         </Pressable>
       ))}
@@ -26,25 +35,24 @@ function Chips({ options, value, onChange }: { options: Opt[]; value: string | n
   );
 }
 
-export default function InviteUser() {
+function AddUserForm({ onClose }: { onClose: () => void }) {
   const { t, lang } = useI18n();
   const { colors } = useTheme();
   const { role } = useAuth();
   const router = useRouter();
-  const allowed: Kind[] = role === 'master' ? ['area_manager', 'store_manager', 'employee'] : role === 'area_manager' ? ['store_manager', 'employee'] : role === 'store_manager' ? ['employee'] : [];
-  const [kind, setKind] = useState<Kind>(allowed[0] ?? 'employee');
+  const allowed = allowedKinds(role);
+  const [kind, setKind] = useState<AddUserKind>(allowed[0] ?? 'employee');
   const [areas, setAreas] = useState<Opt[]>([]);
   const [stores, setStores] = useState<Opt[]>([]);
   const [areaId, setAreaId] = useState<string | null>(null);
   const [storeId, setStoreId] = useState<string | null>(null);
   const [q, setQ] = useState('');
-  const [f, setF] = useState({ fullName: '', displayName: '', email: '', phone: '', staffId: '', managerCode: '' });
+  const [f, setF] = useState<AddUserFields>({ fullName: '', displayName: '', email: '', phone: '', staffId: '', managerCode: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ text: string; ok: boolean } | null>(null);
 
   const [loaded, setLoaded] = useState(false);
-  // Reload on every focus so areas/stores created on the other screens appear immediately after coming back.
   useFocusEffect(useCallback(() => {
     let alive = true;
     (async () => {
@@ -60,7 +68,6 @@ export default function InviteUser() {
     return () => { alive = false; };
   }, [lang]));
 
-  // A store manager's only store is preselected.
   useEffect(() => { if (role === 'store_manager' && stores.length === 1) setStoreId(stores[0].id); }, [role, stores]);
 
   const shownStores = useMemo(() => stores.filter((s) => s.label.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 8), [stores, q]);
@@ -68,39 +75,40 @@ export default function InviteUser() {
 
   async function submit() {
     setResult(null);
+    const keys = validateAddUser(kind, f, areaId, storeId);
     const e: Record<string, string> = {};
-    if (!isValidFullName(f.fullName)) e.fullName = t.errName;
-    if (!isValidEmail(f.email)) e.email = t.errEmail;
-    if (!isValidPhone(f.phone)) e.phone = t.errPhone;
-    if (kind === 'area_manager') { if (!areaId) e.area = t.errSelectArea; }
-    else { if (!storeId) e.store = t.errSelectStore; if (!isValidStaffId(f.staffId)) e.staffId = t.errStaffId; }
+    for (const [field, key] of Object.entries(keys)) e[field] = t[key as AddUserErrorKey];
     setErrors(e);
     if (Object.keys(e).length) return;
     setBusy(true);
-    const data: Record<string, string | undefined> = {
-      full_name: f.fullName.trim(), email: f.email.trim().toLowerCase(), phone: f.phone.trim() || undefined, language: lang,
-      ...(kind === 'area_manager' ? { area_id: areaId!, manager_code: f.managerCode.trim() || undefined }
-        : { store_id: storeId!, staff_id: f.staffId.trim(), display_name: f.displayName.trim() || undefined }),
-    };
-    const r = await invokeFunction<{ email_delivery: 'sent' | 'not_configured' | 'failed' }>('invite-user', { action: 'create', kind, data });
+    const data = buildInvitePayload(kind, f, areaId, storeId, lang);
+    const r = await invokeFunction<{ email_delivery: EmailDelivery }>('invite-user', { action: 'create', kind, data });
     setBusy(false);
     if (!r.ok) {
-      const m = r.status === 403 ? t.errForbidden : r.status === 409 ? t.errDuplicate : r.status === 400 ? t.errInvalidRequest : r.error === 'network_error' ? t.errNetwork : t.errGeneric;
-      return setResult({ text: m, ok: false });
+      return setResult({ text: t[inviteFailureKey(r.status, r.error)], ok: false });
     }
     const d = r.data.email_delivery;
-    setResult({ text: d === 'sent' ? t.invSent : d === 'not_configured' ? t.invNotConfigured : t.invFailed, ok: d === 'sent' });
-    if (d === 'sent') { setF({ fullName: '', displayName: '', email: '', phone: '', staffId: '', managerCode: '' }); setStoreId(role === 'store_manager' ? storeId : null); setAreaId(null); }
+    setResult({ text: t[inviteDeliveryKey(d)], ok: d === 'sent' });
+    if (d === 'sent') {
+      setF({ fullName: '', displayName: '', email: '', phone: '', staffId: '', managerCode: '' });
+      setStoreId(role === 'store_manager' ? storeId : null);
+      setAreaId(null);
+    }
   }
 
-  const label: Record<Kind, string> = { area_manager: t.kindAreaManager, store_manager: t.kindStoreManager, employee: t.kindEmployee };
-  if (!allowed.length) return <Screen><Card><Text style={{ color: colors.danger }}>{t.errForbidden}</Text></Card><AppButton title={t.back} variant="ghost" onPress={() => router.back()} /></Screen>;
+  const label: Record<AddUserKind, string> = { area_manager: t.kindAreaManager, store_manager: t.kindStoreManager, employee: t.kindEmployee };
+  if (!allowed.length) return (
+    <>
+      <Card><Text style={{ color: colors.danger }}>{t.errForbidden}</Text></Card>
+      <AppButton title={t.cancel} variant="ghost" onPress={onClose} />
+    </>
+  );
 
   return (
-    <Screen>
+    <>
       <Card>
         <Text style={{ color: colors.text, fontSize: 20, fontWeight: '700' }}>{t.inviteUserTitle}</Text>
-        <Chips options={allowed.map((k) => ({ id: k, label: label[k] }))} value={kind} onChange={(k) => { setKind(k as Kind); setErrors({}); setResult(null); }} />
+        <Chips options={allowed.map((k) => ({ id: k, label: label[k] }))} value={kind} onChange={(k) => { setKind(k as AddUserKind); setErrors({}); setResult(null); }} />
         <TextField label={t.fullName} value={f.fullName} onChangeText={set('fullName')} error={errors.fullName} autoCapitalize="words" />
         {kind !== 'area_manager' ? <TextField label={t.displayName} value={f.displayName} onChangeText={set('displayName')} /> : null}
         <TextField label={t.emailGmail} value={f.email} onChangeText={set('email')} error={errors.email} keyboardType="email-address" />
@@ -139,6 +147,17 @@ export default function InviteUser() {
         <AppButton title={t.sendInvite} onPress={submit} loading={busy} />
       </Card>
       <AppButton title={t.invitationsTitle} variant="ghost" onPress={() => router.push('/main/invitations')} />
-    </Screen>
+    </>
+  );
+}
+
+export function AddUserPanel() {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ gap: 16 }}>
+      <AppButton title={open ? t.cancel : `+ ${t.addUser}`} variant={open ? 'ghost' : 'primary'} onPress={() => setOpen((v) => !v)} />
+      {open ? <AddUserForm onClose={() => setOpen(false)} /> : null}
+    </View>
   );
 }

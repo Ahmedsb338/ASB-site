@@ -2,7 +2,7 @@ import React from 'react';
 import { View, type ViewStyle } from 'react-native';
 import type { IconName } from '../navigation/config';
 
-export type AnyIcon = IconName | 'menu' | 'close' | 'logout' | 'globe' | 'contrast' | 'plus' | 'chevron' | 'check';
+export type AnyIcon = IconName | 'menu' | 'close' | 'logout' | 'globe' | 'contrast' | 'plus' | 'chevron' | 'check' | 'edit' | 'suspend' | 'trash' | 'search' | 'lock' | 'bell';
 
 /**
  * Dependency-free icon set drawn with Views (no icon font or SVG library is installed in this project and none could be added offline).
@@ -20,6 +20,12 @@ export function Icon({ name, size = 22, color, flip }: { name: AnyIcon; size?: n
       case 'menu': return [line(3, 5, 18, 2), line(3, 11, 18, 2), line(3, 17, 18, 2)];
       case 'close': return [line(3, 11, 18, 2, 1), line(3, 11, 18, 2, 1)].map((s, i) => ({ ...s, transform: [{ rotate: i ? '-45deg' : '45deg' }] }));
       case 'plus': return [line(4, 11, 16, 2), line(11, 4, 2, 16)];
+      case 'edit': return [line(4, 17, 16, 2), box(8, 2, 5, 14, { borderWidth: sw, borderColor: color, borderRadius: 1, transform: [{ rotate: '40deg' }] })];
+      case 'suspend': return [ring(3, 3, 18, 18, 9), line(5, 11, 14, 2)].map((s, i) => (i ? { ...s, transform: [{ rotate: '-45deg' }] } : s));
+      case 'trash': return [line(4, 5, 16, 2), line(9, 2, 6, 2), ring(6, 7, 12, 14, 2)];
+      case 'lock': return [ring(5, 10, 14, 11, 3), ring(8, 2, 8, 10, 4, { borderBottomWidth: 0 }), dot(10.5, 14, 3)];
+      case 'bell': return [ring(5, 3, 14, 14, 7, { borderBottomLeftRadius: 2 * u, borderBottomRightRadius: 2 * u }), line(3, 17, 18, 2), dot(10, 20, 4)];
+      case 'search': return [ring(3, 3, 13, 13, 6.5), { ...line(14, 15, 8, 2), transform: [{ rotate: '45deg' }] }];
       case 'check': return [box(8, 4, 7, 14, { borderRightWidth: sw, borderBottomWidth: sw, borderColor: color, transform: [{ rotate: '40deg' }] })];
       case 'chevron': return [box(8, 6, 9, 9, { borderRightWidth: sw, borderTopWidth: sw, borderColor: color, transform: [{ rotate: '45deg' }] })];
       case 'home': case 'dashboard': return name === 'home'

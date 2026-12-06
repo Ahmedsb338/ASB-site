@@ -5,9 +5,4 @@ code{display:block;word-break:break-all;background:#fff;border:1px solid #e2e8f0
 <body><main><h1>ASB Workforce</h1><h2>استرجاع كلمة المرور · Reset password</h2>
 <p id="msg">افتح التطبيق للمتابعة. إن لم يفتح، انسخ الكود أدناه والصقه في التطبيق. / Open the app to continue. If it does not open, copy the code below into the app.</p>
 <a id="open" class="btn" href="#">فتح التطبيق · Open the app</a><code id="code"></code></main>
-<script>
-(function(){var t=new URLSearchParams(location.search).get('token')||'';
-var ok=/^[0-9a-f]{64}$/.test(t);var code=document.getElementById('code'),open=document.getElementById('open');
-if(!ok){code.textContent='';open.style.display='none';document.getElementById('msg').textContent='الرابط غير صالح · Invalid link';return;}
-code.textContent=t;open.href='asbworkforce://auth/reset-password?token='+encodeURIComponent(t);})();
-</script></body></html>
+<script src="../link.js" defer></script></body></html>

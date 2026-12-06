@@ -45,3 +45,13 @@ describe('cell-edit messages', () => {
   });
   it('fmt fills placeholders and shows a dash for missing values', () => { expect(fmt('a {x} b {y}', { x: 1 })).toBe('a 1 b —'); });
 });
+
+describe('fmt in Arabic templates', () => {
+  it('keeps dates, times and numbers left-to-right (embedding) and leaves English templates untouched', () => {
+    expect(fmt('تاريخ {date}', { date: '2026-11-18' })).toBe('تاريخ \u202A2026-11-18\u202C');
+    expect(fmt('حتى {time}', { time: '09:33' })).toBe('حتى \u202A09:33\u202C');
+    expect(fmt('اسم {n}', { n: 'أحمد' })).toBe('اسم أحمد');
+    expect(fmt('on {date}', { date: '2026-11-18' })).toBe('on 2026-11-18');
+    expect(fmt('تاريخ {d}', {})).toBe('تاريخ —');
+  });
+});

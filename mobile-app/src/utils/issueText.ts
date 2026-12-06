@@ -5,8 +5,21 @@ export type UploadIssue = {
   row?: number; col?: string; staff_id?: string; date?: string; value?: string;
 };
 
-export const fmt = (tpl: string, vars: Record<string, string | number | undefined>): string =>
-  tpl.replace(/\{(\w+)\}/g, (_m, k: string) => (vars[k] === undefined || vars[k] === '' ? '—' : String(vars[k])));
+const LRE = '\u202A', PDF = '\u202C';
+const ARABIC = /[\u0600-\u06FF]/;
+const NUMERIC = /^[0-9:./\-+%\s]+$/;
+/**
+ * Fills {placeholders}. In an Arabic template, values made only of digits and date/time punctuation (dates, times, counts, percentages) are wrapped in a left-to-right
+ * embedding so "2026-11-18" is not visually reversed by the bidi algorithm. English templates are returned exactly as before.
+ */
+export const fmt = (tpl: string, vars: Record<string, string | number | undefined>): string => {
+  const rtl = ARABIC.test(tpl);
+  return tpl.replace(/\{(\w+)\}/g, (_m, k: string) => {
+    if (vars[k] === undefined || vars[k] === '') return '—';
+    const v = String(vars[k]);
+    return rtl && NUMERIC.test(v) ? `${LRE}${v}${PDF}` : v;
+  });
+};
 
 const dict = (t: Dict) => t as unknown as Record<string, string>;
 

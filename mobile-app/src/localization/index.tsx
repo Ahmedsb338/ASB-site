@@ -3,9 +3,10 @@ import * as Updates from 'expo-updates';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { DevSettings, I18nManager } from 'react-native';
 import { ar, type Dict } from './ar';
+import { DEFAULT_LANG, resolveLang, type Lang } from './language';
 import { en } from './en';
 
-export type Lang = 'ar' | 'en';
+export type { Lang };
 const KEY = 'asb.lang';
 const dicts: Record<Lang, Dict> = { ar, en };
 
@@ -26,13 +27,13 @@ async function reload() {
 }
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>('ar'); // Arabic is the default language
+  const [lang, setLangState] = useState<Lang>(DEFAULT_LANG); // English is the default language; Arabic only when the user explicitly saved it
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     (async () => {
       const saved = (await SecureStore.getItemAsync(KEY)) as Lang | null;
-      const l: Lang = saved === 'en' || saved === 'ar' ? saved : 'ar';
+      const l: Lang = resolveLang(saved);
       setLangState(l);
       if (applyDirection(l)) { await reload(); return; }
       setReady(true);

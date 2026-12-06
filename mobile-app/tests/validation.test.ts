@@ -49,3 +49,13 @@ describe('shift settings helpers', () => {
   it('overnight detection', () => { expect(isOvernight('22:00', '06:00')).toBe(true); expect(isOvernight('08:00', '16:00')).toBe(false); expect(isOvernight('', '16:00')).toBe(false); });
   it('base64 matches the standard encoding', () => { expect(bytesToBase64(new Uint8Array([]))).toBe(''); expect(bytesToBase64(new Uint8Array([77]))).toBe('TQ=='); expect(bytesToBase64(new Uint8Array([77, 97]))).toBe('TWE='); expect(bytesToBase64(new Uint8Array([77, 97, 110]))).toBe('TWFu'); });
 });
+
+import { isValidOptionalEmail } from '../src/utils/validation';
+import { matchesBranch } from '../src/utils/branchSearch';
+describe('optional email / branch search', () => {
+  it('optional email', () => { expect(isValidOptionalEmail('')).toBe(true); expect(isValidOptionalEmail('a@b.co')).toBe(true); expect(isValidOptionalEmail('a@b')).toBe(false); });
+  it('branch search by name or Store ID', () => {
+    const s = { store_code: 'ST-001', name: 'Maadi Branch', name_ar: 'فرع المعادي' };
+    expect(matchesBranch(s, '')).toBe(true); expect(matchesBranch(s, 'st-001')).toBe(true); expect(matchesBranch(s, 'maadi')).toBe(true); expect(matchesBranch(s, 'المعادي')).toBe(true); expect(matchesBranch(s, 'nasr')).toBe(false);
+  });
+});

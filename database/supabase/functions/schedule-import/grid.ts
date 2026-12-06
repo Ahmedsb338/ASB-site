@@ -15,7 +15,8 @@ export type Result = {
   stats: { employees: number; days: number; filled: number; blank: number };
 };
 
-export const LEAVES = new Set(['ANNUAL_LEAVE', 'SICK_LEAVE']);
+// Non-working entries (no shift): approved leave and OFF (monthly day off). OFF is separate from both leave types.
+export const LEAVES = new Set(['ANNUAL_LEAVE', 'SICK_LEAVE', 'OFF']);
 export const MAX_COLUMNS = 300;
 export const MAX_DATE_ROWS = 31;
 

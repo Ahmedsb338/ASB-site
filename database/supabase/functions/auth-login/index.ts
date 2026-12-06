@@ -1,4 +1,4 @@
-// auth-login: login gateway. Employees sign in with Staff ID; store managers with Store ID or their personal Staff ID.
+// auth-login: login gateway. Employees sign in with Staff ID; store managers with their Store ID only (a Store Manager Staff ID is not a login identifier, migration 0028).
 // Supabase Auth stays the credential authority. Public endpoint (verify_jwt=false) with its own protection.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
