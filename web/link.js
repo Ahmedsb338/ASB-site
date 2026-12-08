@@ -1,15 +1,24 @@
+import { bridgeNavigation, replaceUrlPreservingState } from './core.mjs';
+
 (() => {
-  const token = new URLSearchParams(location.search).get('token') || '';
+  const navigation = bridgeNavigation(location.href);
+  if (navigation.cleanedUrl) replaceUrlPreservingState(history, navigation.cleanedUrl);
+  const token = navigation.token;
   const valid = /^[0-9a-f]{64}$/.test(token);
-  const code = document.getElementById('code');
   const open = document.getElementById('open');
+  const web = document.getElementById('web');
   if (!valid) {
-    code.textContent = '';
     open.style.display = 'none';
+    if (web) web.style.display = 'none';
     document.getElementById('msg').textContent = 'الرابط غير صالح · Invalid link';
     return;
   }
-  code.textContent = token;
-  const route = location.pathname.includes('reset-password') ? 'reset-password' : 'accept-invite';
-  open.href = `asbworkforce://auth/${route}?token=${encodeURIComponent(token)}`;
+  open.addEventListener('click', (event) => {
+    event.preventDefault();
+    location.assign(navigation.deepLink);
+  });
+  if (web) web.addEventListener('click', (event) => {
+    event.preventDefault();
+    location.assign(navigation.webUrl);
+  });
 })();
